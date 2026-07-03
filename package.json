@@ -1,0 +1,26 @@
+{
+  "name": "porcelain-soul",
+  "version": "0.1.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "tsx src/server.ts",
+    "build": "tsc --noEmit",
+    "postinstall": "node -e \"require('fs').cpSync('node_modules/three/build/three.module.js','public/vendor/three.module.js');require('fs').cpSync('node_modules/three/build/three.core.js','public/vendor/three.core.js')\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^26.1.0",
+    "tsx": "^4.22.5",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.199",
+    "@anthropic-ai/sdk": "^0.110.0",
+    "three": "^0.185.1"
+  }
+}

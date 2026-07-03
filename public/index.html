@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>碎瓷</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #0d0f12;
+    --ink: #c9c4b8;
+    --dim: #6b675e;
+    --porcelain: #e8e6df;
+    --gold: #c9a227;
+    --glow: rgba(120, 160, 220, .35);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Songti SC", "Noto Serif SC", "STSong", serif;
+    overflow: hidden;
+  }
+  #stage { display: grid; grid-template-columns: 1fr 340px; height: 100vh; }
+
+  /* ---------- 3D 视口 ---------- */
+  #gl { position: relative; overflow: hidden; }
+  #gl canvas { display: block; }
+  #hint {
+    position: absolute; left: 24px; bottom: 18px; color: var(--dim);
+    font-size: 13px; letter-spacing: .25em; pointer-events: none;
+    transition: opacity 1.2s; opacity: 0;
+  }
+  #hint.show { opacity: .85; }
+
+  /* ---------- 叙事列 ---------- */
+  #side {
+    display: flex; flex-direction: column; height: 100vh;
+    border-left: 1px solid #1d2026; padding: 16px 16px 12px; background: #0a0c0f;
+  }
+  #title { color: var(--dim); font-size: 13px; letter-spacing: .5em; text-align: center; padding-bottom: 12px; }
+  #stream { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 6px 2px; scrollbar-width: thin; }
+  .msg { font-size: 14px; line-height: 1.9; animation: fadein 1.2s ease; white-space: pre-wrap; }
+  .msg.sys { color: var(--dim); font-size: 12.5px; }
+  .msg.player { color: #8f98a8; text-align: right; }
+  .msg.her { color: var(--porcelain); }
+  .msg.her::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--glow); margin-right: 8px; vertical-align: middle; box-shadow: 0 0 8px var(--glow); }
+  .msg.murmur { color: #9fb4cc; font-size: 15px; letter-spacing: .15em; text-align: center; opacity: .9; }
+  .msg.ghost { color: #7d7466; font-size: 13px; text-align: center; font-style: italic; }
+  .msg.memory { color: #b8b09d; font-size: 13px; border-left: 2px solid #3a3427; padding-left: 10px; }
+  .msg.gold { color: var(--gold); }
+
+  #inputRow { display: flex; gap: 8px; padding-top: 12px; }
+  #sayInput {
+    flex: 1; background: #12151a; border: 1px solid #262b33; color: var(--ink);
+    font-family: inherit; font-size: 14px; padding: 9px 12px; border-radius: 4px; outline: none;
+  }
+  #sayInput:focus { border-color: #3a4556; }
+  #sayInput::placeholder { color: #4a4e57; }
+  #sayBtn { background: #1a2029; color: var(--ink); border: 1px solid #2a3140;
+    font-family: inherit; padding: 0 18px; border-radius: 4px; cursor: pointer; }
+  #sayBtn:hover { background: #222a36; }
+  #sayBtn:disabled { opacity: .4; cursor: default; }
+
+  /* ---------- 结局 ---------- */
+  #endingUI { display: none; flex-direction: column; gap: 10px; padding-top: 10px; border-top: 1px solid #1d2026; margin-top: 8px; }
+  #endingUI.open { display: flex; }
+  #endingUI button { background: none; border: 1px solid #2a3140; color: var(--ink);
+    font-family: inherit; font-size: 14px; padding: 10px; border-radius: 4px; cursor: pointer; letter-spacing: .2em; }
+  #endingUI button:hover { border-color: #4a5568; }
+  #goldRow { display: none; gap: 8px; }
+  #goldRow.open { display: flex; }
+  #goldInput { flex: 1; background: #12151a; border: 1px solid #3a3427; color: var(--gold);
+    font-family: inherit; font-size: 14px; padding: 9px 12px; border-radius: 4px; outline: none; }
+
+  #boot {
+    position: fixed; inset: 0; background: var(--bg); z-index: 50;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 24px;
+    transition: opacity 2.5s ease; cursor: pointer;
+  }
+  #boot.gone { opacity: 0; pointer-events: none; }
+  #boot .t { letter-spacing: .8em; color: var(--dim); font-size: 15px; text-indent: .8em; }
+  #boot .s { letter-spacing: .3em; color: #3d4148; font-size: 12px; }
+
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="gl"><div id="hint"></div></div>
+  <div id="side">
+    <div id="title">碎 瓷</div>
+    <div id="stream"></div>
+    <div id="endingUI">
+      <button id="btnBlank">让 它 空 着</button>
+      <button id="btnGold">写 一 句 话 · 化 金 填 缺</button>
+      <div id="goldRow">
+        <input id="goldInput" maxlength="40" placeholder="一句话，会变成金，留在她身上">
+        <button id="goldGo">落 金</button>
+      </div>
+    </div>
+    <div id="inputRow">
+      <input id="sayInput" placeholder="对她说点什么……" maxlength="200">
+      <button id="sayBtn">说</button>
+    </div>
+  </div>
+</div>
+
+<div id="boot">
+  <div class="t">碎 瓷</div>
+  <div class="s">戴 上 耳 机 · 点 击 开 始</div>
+</div>
+
+<script src="audio.js"></script>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
